@@ -62,21 +62,26 @@
       box-shadow: inset 0 0 18px rgba(34,211,238,0.1), 0 0 14px rgba(16,185,129,0.08);
       overflow: hidden;
     }
-    .tux-svg {
-      width: 64px;
-      height: 70px;
-      display: block;
+    .tux-art {
+      margin: 0;
+      color: #e2e8f0;
+      font: 600 0.56rem/1.1 var(--mono);
+      letter-spacing: -0.06em;
+      text-align: center;
       transform-style: preserve-3d;
-      filter: drop-shadow(0 4px 10px rgba(34,211,238,0.25));
-      animation: tuxSpinBob 6s ease-in-out infinite;
+      text-shadow: 0 0 8px rgba(34,211,238,0.55);
+      animation: tuxSpinBob 5s linear infinite;
     }
-    .tux-box:hover .tux-svg { animation-duration: 2.2s; }
+    .tux-box:hover .tux-art { animation-duration: 2.2s; }
     @keyframes tuxSpinBob {
       0%   { transform: translateY(0px) rotateY(0deg); }
       25%  { transform: translateY(-3px) rotateY(90deg); }
       50%  { transform: translateY(0px) rotateY(180deg); }
       75%  { transform: translateY(-3px) rotateY(270deg); }
       100% { transform: translateY(0px) rotateY(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tux-art { animation: none; }
     }
 
     .brand-text h1 { margin: 0; font-family: var(--mono); font-size: clamp(1.15rem, 2.5vw, 1.6rem); font-weight: 700; letter-spacing: -0.02em; color: #f8fafc; word-break: break-word; }
@@ -222,42 +227,14 @@
     <header class="hero">
       <div class="hero-top">
         <div class="brand-group">
-          <div class="tux-box" id="tux-widget" aria-label="Spinning Tux Penguin">
-            <svg class="tux-svg" viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tux penguin">
-              <defs>
-                <linearGradient id="tuxBody" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#273444" />
-                  <stop offset="45%" stop-color="#11161d" />
-                  <stop offset="100%" stop-color="#06080b" />
-                </linearGradient>
-                <linearGradient id="tuxBelly" x1="50%" y1="0%" x2="50%" y2="100%">
-                  <stop offset="0%" stop-color="#ffffff" />
-                  <stop offset="85%" stop-color="#e6eef5" />
-                  <stop offset="100%" stop-color="#cbd5e1" />
-                </linearGradient>
-                <linearGradient id="tuxGold" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#fde047" />
-                  <stop offset="55%" stop-color="#f59e0b" />
-                  <stop offset="100%" stop-color="#d97706" />
-                </linearGradient>
-              </defs>
-              <ellipse cx="50" cy="103" rx="28" ry="4.5" fill="rgba(34, 211, 238, 0.22)" />
-              <path d="M23 54 C11 61, 8 76, 17 82 C22 85, 27 77, 29 66 Z" fill="url(#tuxBody)" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.2" />
-              <path d="M77 54 C89 61, 92 76, 83 82 C78 85, 73 77, 71 66 Z" fill="url(#tuxBody)" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.2" />
-              <path d="M24 96 C19 91, 22 86, 31 87 C38 88, 44 92, 43 98 C42 102, 29 102, 24 96 Z" fill="url(#tuxGold)" stroke="#92400e" stroke-width="1" />
-              <path d="M76 96 C81 91, 78 86, 69 87 C62 88, 56 92, 57 98 C58 102, 71 102, 76 96 Z" fill="url(#tuxGold)" stroke="#92400e" stroke-width="1" />
-              <path d="M50 8 C33 8, 25 22, 25 38 C25 46, 21 56, 21 69 C21 86, 33 95, 50 95 C67 95, 79 86, 79 69 C79 56, 75 46, 75 38 C75 22, 67 8, 50 8 Z" fill="url(#tuxBody)" stroke="#22d3ee" stroke-opacity="0.48" stroke-width="1.4" />
-              <path d="M36 16 C42 12, 54 11, 61 16 C56 14, 44 15, 36 16 Z" fill="rgba(255,255,255,0.28)" />
-              <path d="M50 42 C36 42, 30 56, 30 70 C30 83, 38 91, 50 91 C62 91, 70 83, 70 70 C70 56, 64 42, 50 42 Z" fill="url(#tuxBelly)" />
-              <ellipse cx="41" cy="29" rx="6.2" ry="7.6" fill="#ffffff" />
-              <ellipse cx="59" cy="29" rx="6.2" ry="7.6" fill="#ffffff" />
-              <ellipse cx="42.2" cy="30" rx="3.1" ry="4.2" fill="#0b0f14" />
-              <ellipse cx="57.8" cy="30" rx="3.1" ry="4.2" fill="#0b0f14" />
-              <circle cx="43.4" cy="28" r="1.2" fill="#ffffff" />
-              <circle cx="59" cy="28" r="1.2" fill="#ffffff" />
-              <path d="M39 39 C43 34, 57 34, 61 39 C57 45, 53 48, 50 48 C47 48, 43 45, 39 39 Z" fill="url(#tuxGold)" stroke="#92400e" stroke-width="0.9" />
-              <path d="M40 39.2 Q50 42 60 39.2" fill="none" stroke="#92400e" stroke-width="0.9" stroke-linecap="round" />
-            </svg>
+          <div class="tux-box" id="tux-widget">
+            <pre class="tux-art" role="img" aria-label="ASCII art of Tux the penguin"> .--.
+|o_o |
+|:_/ |
+//   \\
+(|     | )
+/'\_   _/`\\
+\___)=(___/</pre>
           </div>
           <div class="brand-text">
             <h1>
