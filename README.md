@@ -1,6 +1,6 @@
 # mohma1191.linkpc.net
 
-Personal retro-cyber / terminal landing page hosted on **GitHub Pages** with zero external dependencies, an interactive browser terminal, six pure-JS arcade games, a War Robots hangar showcase, and a public projects overview.
+Personal retro-cyber / terminal landing page hosted on **GitHub Pages** with zero external dependencies, an interactive browser terminal, seven pure-JS arcade games, a War Robots hangar showcase, and a public projects overview.
 
 ## What's Inside
 
@@ -34,5 +34,6 @@ Because this uses a `CNAME` to GitHub Pages, **no home IP address is exposed** a
   4. Reaction Time Tester (ms + best score)
   5. Cyber Hop (one-button Flappy-style canvas game)
   6. Memory Match (4×4 pair grid + move counter)
+  7. Codebreaker (four unique digits + exact/misplaced clues)
 - **War Robots Hangar** — `V6UCMI` / `mohma1191yt` personal best stats & active bot lineup
 - **Projects & Tools** — General public summaries of desktop/Linux utilities and tinkering
