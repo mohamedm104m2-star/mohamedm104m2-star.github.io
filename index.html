@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mohma1191@baguette:~$ — mohma1191.linkpc.net</title>
+  <meta name="description" content="Retro-cyber terminal hub, pure-JS arcade, War Robots hangar, and public tinkering showcase for mohma1191.linkpc.net." />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-elev: #111822;
+      --bg-panel: #0f151e;
+      --bg-hover: #172130;
+      --border: #1e2d3f;
+      --border-bright: #2a435d;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.14);
+      --violet: #a78bfa;
+      --text: #e2e8f0;
+      --text-muted: #8fa3b8;
+      --text-dim: #5c7188;
+      --mono: "JetBrains Mono", "Fira Code", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Optional Matrix Rain Canvas */
+    #matrix-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    body.matrix-on #matrix-canvas {
+      opacity: 0.28;
+    }
+
+    /* Optional CRT Scanlines Overlay */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0) 0px,
+          rgba(255, 255, 255, 0) 2px,
+          rgba(0, 0, 0, 0.22) 3px,
+          rgba(0, 0, 0, 0.22) 4px
+        );
+    }
+    body.crt-on .crt-overlay {
+      opacity: 1;
+    }
+    body.crt-on .app {
+      text-shadow: 0 0 1px rgba(34, 211, 238, 0.18);
+    }
+
+    /* Layout Container */
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(145deg, rgba(17, 24, 34, 0.96), rgba(11, 15, 20, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--emerald), transparent);
+      opacity: 0.9;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .tux-box {
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.08;
+      color: var(--cyan);
+      background: rgba(8, 12, 18, 0.85);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      white-space: pre;
+      user-select: none;
+      text-align: center;
+      min-width: 78px;
+      box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.08);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: clamp(1.15rem, 2.5vw, 1.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+    .brand-user { color: var(--emerald); }
+    .brand-at { color: var(--text-muted); }
+    .brand-host { color: var(--cyan); }
+    .brand-path { color: var(--text-muted); }
+
+    .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1.05em;
+      background: var(--cyan);
+      vertical-align: text-bottom;
+      margin-left: 3px;
+      animation: blink 1.05s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .brand-sub {
+      margin: 6px 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-family: var(--mono);
+    }
+
+    .hero-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .clock-pill {
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      color: var(--emerald);
+      background: var(--emerald-dim);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .fx-toggles {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .toggle-btn {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .toggle-btn:hover {
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+    .toggle-btn.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-tab:hover {
+      border-color: var(--border-bright);
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(16, 185, 129, 0.16));
+      border-color: var(--cyan);
+      color: #f8fafc;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
+    }
+
+    /* Sections */
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .tab-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: rgba(17, 24, 34, 0.94);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      color: var(--cyan);
+      letter-spacing: -0.01em;
+    }
+    .section-head span {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .hero-controls { align-items: flex-start; width: 100%; }
+      .fx-toggles { justify-content: flex-start; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Home Quick Tiles */
+    .tile {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+    }
+    .tile:hover {
+      border-color: var(--cyan);
+      background: var(--bg-hover);
+      transform: translateY(-2px);
+    }
+    .tile-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .tile h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: #f8fafc;
+      font-family: var(--mono);
+    }
+    .tile p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      color: var(--text);
+    }
+    .badge.cyan { border-color: rgba(34, 211, 238, 0.45); color: var(--cyan); background: var(--cyan-dim); }
+    .badge.emerald { border-color: rgba(16, 185, 129, 0.45); color: var(--emerald); background: var(--emerald-dim); }
+    .badge.amber { border-color: rgba(245, 158, 11, 0.45); color: var(--amber); background: var(--amber-dim); }
+    .badge.rose { border-color: rgba(244, 63, 94, 0.45); color: var(--rose); background: var(--rose-dim); }
+
+    /* Terminal Emulator */
+    .terminal-window {
+      background: #070a0e;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #101720;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .term-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .term-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .term-dot.r { background: #ef4444; }
+    .term-dot.y { background: #f59e0b; }
+    .term-dot.g { background: #10b981; }
+
+    .terminal-output {
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      padding: 14px 16px;
+      height: 360px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+    .term-line { margin-bottom: 4px; }
+    .term-cmd { color: var(--cyan); }
+    .term-ok { color: var(--emerald); }
+    .term-warn { color: var(--amber); }
+    .term-err { color: var(--rose); }
+    .term-muted { color: var(--text-muted); }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0b1017;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+    }
+    .term-prompt {
+      color: var(--emerald);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #term-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      min-width: 0;
+    }
+
+    .quick-cmds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .cmd-chip {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      cursor: pointer;
+    }
+    .cmd-chip:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+    }
+
+    /* Arcade */
+    .arcade-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .game-tab {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .game-tab:hover { border-color: var(--emerald); color: var(--text); }
+    .game-tab.active {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .game-panel {
+      display: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .game-panel.active {
+      display: block;
+    }
+
+    .game-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .game-title {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 0;
+    }
+    .game-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    .stat-pill {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(11, 15, 20, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .stat-pill strong { color: var(--cyan); }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--cyan);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover {
+      background: var(--cyan);
+      color: #0b0f14;
+    }
+    .btn.emerald {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+      color: var(--emerald);
+    }
+    .btn.emerald:hover {
+      background: var(--emerald);
+      color: #0b0f14;
+    }
+
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    canvas.game-canvas {
+      background: #070a0f;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      max-width: 100%;
+      touch-action: none;
+      display: block;
+    }
+
+    .game-hint {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 0;
+    }
+
+    /* Mobile D-pad for Snake */
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      gap: 6px;
+      justify-content: center;
+    }
+    .dpad button {
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-elev);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 1rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .dpad button:active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+    }
+
+    /* Tic-Tac-Toe */
+    .ttt-board {
+      display: grid;
+      grid-template-columns: repeat(3, 86px);
+      gap: 8px;
+      justify-content: center;
+      margin: 12px auto;
+    }
+    .ttt-cell {
+      width: 86px;
+      height: 86px;
+      border-radius: 10px;
+      border: 1px solid var(--border-bright);
+      background: #080c12;
+      color: #f8fafc;
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .ttt-cell:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: var(--bg-hover);
+    }
+    .ttt-cell.x { color: var(--cyan); }
+    .ttt-cell.o { color: var(--rose); }
+    .ttt-cell.win {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+    }
+
+    /* Reaction Tester */
+    .reaction-pad {
+      width: 100%;
+      max-width: 560px;
+      height: 220px;
+      margin: 10px auto;
+      border-radius: var(--radius);
+      border: 2px solid var(--border-bright);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      text-align: center;
+      padding: 18px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .reaction-pad.idle { background: #101720; border-color: var(--cyan); color: var(--cyan); }
+    .reaction-pad.wait { background: #2c1218; border-color: var(--rose); color: #fecdd3; }
+    .reaction-pad.go { background: #0c2e22; border-color: var(--emerald); color: #a7f3d0; }
+    .reaction-pad.result { background: #0e1d2b; border-color: var(--cyan); color: #f8fafc; }
+    .reaction-big { font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; }
+    .reaction-small { font-size: 0.86rem; color: var(--text-muted); }
+
+    /* Memory Match */
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 92px));
+      gap: 10px;
+      justify-content: center;
+      margin: 12px auto;
+    }
+    .mem-card {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid var(--border-bright);
+      background: #0d141d;
+      color: transparent;
+      font-family: var(--mono);
+      font-size: 1.6rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .mem-card::before {
+      content: "?";
+      color: var(--text-dim);
+      font-size: 1.3rem;
+    }
+    .mem-card.revealed, .mem-card.matched {
+      color: #f8fafc;
+      background: #132234;
+      border-color: var(--cyan);
+      transform: scale(1.02);
+    }
+    .mem-card.revealed::before, .mem-card.matched::before {
+      content: "";
+      display: none;
+    }
+    .mem-card.matched {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      cursor: default;
+    }
+
+    /* Hangar */
+    .pb-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(34, 211, 238, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .pb-title {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--emerald);
+      font-weight: 700;
+      margin: 0 0 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pb-stat {
+      background: rgba(11, 15, 20, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .pb-stat .val {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .pb-stat .lbl {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .bot-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bot-card.wip {
+      border-style: dashed;
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+    .bot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .bot-name {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 0;
+    }
+    .bot-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+    }
+    .bot-row {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+    .bot-row strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Projects */
+    .project-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .project-card h3 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      color: #f8fafc;
+    }
+    .project-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .footer {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-top: 24px;
+    }
+    .footer span { color: var(--emerald); }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-canvas"></canvas>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand-group">
+          <div class="tux-box" id="tux-widget" aria-label="Spinning ASCII Tux"></div>
+          <div class="brand-text">
+            <h1>
+              <span class="brand-user">mohma1191</span><span class="brand-at">@</span><span class="brand-host">baguette</span><span class="brand-path">:~$</span><span class="cursor" aria-hidden="true"></span>
+            </h1>
+            <p class="brand-sub">mohma1191.linkpc.net // static cyber hub • zero open ports • pure HTML/CSS/JS</p>
+          </div>
+        </div>
+
+        <div class="hero-controls">
+          <div class="clock-pill" id="live-clock">--:--:--</div>
+          <div class="fx-toggles">
+            <button type="button" class="toggle-btn" id="btn-crt">CRT Scanlines: OFF</button>
+            <button type="button" class="toggle-btn" id="btn-matrix">Matrix Rain: OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Site Sections">
+        <button type="button" class="nav-tab active" data-tab="home" role="tab" aria-selected="true">Home</button>
+        <button type="button" class="nav-tab" data-tab="terminal" role="tab" aria-selected="false">Terminal</button>
+        <button type="button" class="nav-tab" data-tab="arcade" role="tab" aria-selected="false">Arcade (6)</button>
+        <button type="button" class="nav-tab" data-tab="hangar" role="tab" aria-selected="false">Hangar</button>
+        <button type="button" class="nav-tab" data-tab="projects" role="tab" aria-selected="false">Projects</button>
+      </nav>
+    </header>
+
+    <!-- HOME TAB -->
+    <section class="tab-section active" id="tab-home">
+      <div class="card">
+        <div class="section-head">
+          <h2>// welcome_to_the_terminal</h2>
+          <span>status: online • github pages static build</span>
+        </div>
+        <p style="margin: 0 0 16px; color: var(--text-muted); line-height: 1.55; font-size: 0.94rem;">
+          A lightweight, zero-dependency retro-cyber hub for <strong style="color: var(--cyan);">mohma1191.linkpc.net</strong>. Run commands in the interactive terminal, chase high scores across six browser games, inspect the active War Robots hangar, or browse public Linux and desktop automation projects.
+        </p>
+
+        <div class="grid-2">
+          <button type="button" class="tile" data-jump="terminal">
+            <span class="tile-tag">shell // interactive</span>
+            <h3>&gt;_ Terminal Emulator</h3>
+            <p>Run <code>help</code>, <code>neofetch</code>, <code>hangar</code>, <code>games</code>, <code>matrix</code>, <code>crt</code>, <code>quote</code>, and more with command history.</p>
+          </button>
+          <button type="button" class="tile" data-jump="arcade">
+            <span class="tile-tag">play // localStorage scores</span>
+            <h3>&gt;_ Pure-JS Arcade (6 Games)</h3>
+            <p>Neon Snake, Brick Breaker, Unbeatable Tic-Tac-Toe, Reaction Tester, Cyber Hop, and Memory Match.</p>
+          </button>
+          <button type="button" class="tile" data-jump="hangar">
+            <span class="tile-tag">mech // V6UCMI</span>
+            <h3>&gt;_ War Robots Hangar</h3>
+            <p>Personal best match stats (3.1M damage, 11 kills), 5 active builds, and Vulcan Hangar 2 preview.</p>
+          </button>
+          <button type="button" class="tile" data-jump="projects">
+            <span class="tile-tag">tools // linux &amp; web</span>
+            <h3>&gt;_ Projects &amp; Tinkering</h3>
+            <p>Cookie-Safe Site Cleaner, Screenshot Zipper, GDP × Debian Wallpaper, Browser Bridge, and Baguette Linux.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>// quick_info &amp; tech_stack</h2>
+          <span>environment &amp; languages</span>
+        </div>
+        <div class="badges">
+          <span class="badge cyan">ChromeOS</span>
+          <span class="badge emerald">Debian</span>
+          <span class="badge cyan">Python</span>
+          <span class="badge amber">JavaScript</span>
+          <span class="badge cyan">Go</span>
+          <span class="badge rose">Rust</span>
+          <span class="badge emerald">FFmpeg</span>
+          <span class="badge amber">Minecraft NeoForge</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TERMINAL TAB -->
+    <section class="tab-section" id="tab-terminal">
+      <div class="card">
+        <div class="section-head">
+          <h2>// interactive_shell</h2>
+          <span>type 'help' to list commands • ↑/↓ history</span>
+        </div>
+
+        <div class="terminal-window">
+          <div class="terminal-bar">
+            <div class="term-dots">
+              <span class="term-dot r"></span>
+              <span class="term-dot y"></span>
+              <span class="term-dot g"></span>
+            </div>
+            <span>mohma1191@baguette: ~</span>
+            <span>bash 5.2 (browser)</span>
+          </div>
+          <div class="terminal-output" id="term-output"></div>
+          <div class="terminal-input-row">
+            <span class="term-prompt">mohma1191@baguette:~$</span>
+            <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="enter command (e.g. help)" aria-label="Terminal command input" />
+          </div>
+        </div>
+
+        <div class="quick-cmds">
+          <button type="button" class="cmd-chip" data-cmd="help">help</button>
+          <button type="button" class="cmd-chip" data-cmd="whoami">whoami</button>
+          <button type="button" class="cmd-chip" data-cmd="neofetch">neofetch</button>
+          <button type="button" class="cmd-chip" data-cmd="projects">projects</button>
+          <button type="button" class="cmd-chip" data-cmd="hangar">hangar</button>
+          <button type="button" class="cmd-chip" data-cmd="games">games</button>
+          <button type="button" class="cmd-chip" data-cmd="date">date</button>
+          <button type="button" class="cmd-chip" data-cmd="matrix">matrix</button>
+          <button type="button" class="cmd-chip" data-cmd="crt">crt</button>
+          <button type="button" class="cmd-chip" data-cmd="quote">quote</button>
+          <button type="button" class="cmd-chip" data-cmd="echo hello world">echo hello world</button>
+          <button type="button" class="cmd-chip" data-cmd="clear">clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCADE TAB -->
+    <section class="tab-section" id="tab-arcade">
+      <div class="card">
+        <div class="section-head">
+          <h2>// pure_js_arcade</h2>
+          <span>6 playable games • scores saved in localStorage</span>
+        </div>
+
+        <div class="arcade-tabs" role="tablist" aria-label="Arcade Games">
+          <button type="button" class="game-tab active" data-game="snake">1. Neon Snake</button>
+          <button type="button" class="game-tab" data-game="breaker">2. Brick Breaker</button>
+          <button type="button" class="game-tab" data-game="ttt">3. Tic-Tac-Toe AI</button>
+          <button type="button" class="game-tab" data-game="reaction">4. Reaction Tester</button>
+          <button type="button" class="game-tab" data-game="hop">5. Cyber Hop</button>
+          <button type="button" class="game-tab" data-game="memory">6. Memory Match</button>
+        </div>
+
+        <!-- 1. Neon Snake -->
+        <div class="game-panel active" id="game-snake">
+          <div class="game-header">
+            <h3 class="game-title">Neon Snake</h3>
+            <div class="game-stats">
+              <span class="stat-pill">Score: <strong id="snake-score">0</strong></span>
+              <span class="stat-pill">Best: <strong id="snake-best">0</strong></span>
+              <button type="button" class="btn emerald" id="snake-restart">Restart</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="snake-canvas" class="game-canvas" width="360" height="360"></canvas>
+            <p class="game-hint" id="snake-status">Press Arrow Keys / WASD or use the buttons below to start.</p>
+            <div class="dpad" aria-label="Snake Direction Controls">
+              <div></div>
+              <button type="button" data-dir="up" aria-label="Up">▲</button>
+              <div></div>
+              <button type="button" data-dir="left" aria-label="Left">◄</button>
+              <button type="button" data-dir="down" aria-label="Down">▼</button>
+              <button type="button" data-dir="right" aria-label="Right">►</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Brick Breaker -->
+        <div class="game-panel" id="game-breaker">
+          <div class="game-header">
+            <h3 class="game-title">Brick Breaker</h3>
+            <div class="game-stats">
+              <span class="stat-pill">Score: <strong id="breaker-score">0</strong></span>
+              <span class="stat-pill">Best: <strong id="breaker-best">0</strong></span>
+              <span class="stat-pill">Lives: <strong id="breaker-lives">3</strong></span>
+              <button type="button" class="btn emerald" id="breaker-restart">Restart</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="breaker-canvas" class="game-canvas" width="480" height="320"></canvas>
+            <p class="game-hint" id="breaker-status">Move paddle with mouse, touch drag, or Left/Right arrow keys. Click or press Space to launch.</p>
+          </div>
+        </div>
+
+        <!-- 3. Tic-Tac-Toe -->
+        <div class="game-panel" id="game-ttt">
+          <div class="game-header">
+            <h3 class="game-title">Tic-Tac-Toe vs Unbeatable AI (Minimax)</h3>
+            <div class="game-stats">
+              <span class="stat-pill">W: <strong id="ttt-wins">0</strong></span>
+              <span class="stat-pill">D: <strong id="ttt-draws">0</strong></span>
+              <span class="stat-pill">L: <strong id="ttt-losses">0</strong></span>
+              <button type="button" class="btn emerald" id="ttt-restart">New Round</button>
+            </div>
+          </div>
+          <div class="ttt-board" id="ttt-board"></div>
+          <p class="game-hint" id="ttt-status">You are X. AI (O) plays optimal minimax.</p>
+        </div>
+
+        <!-- 4. Reaction Time Tester -->
+        <div class="game-panel" id="game-reaction">
+          <div class="game-header">
+            <h3 class="game-title">Reaction Time Tester</h3>
+            <div class="game-stats">
+              <span class="stat-pill">Last: <strong id="react-last">--</strong> ms</span>
+              <span class="stat-pill">Best: <strong id="react-best">--</strong> ms</span>
+              <button type="button" class="btn emerald" id="react-reset">Reset</button>
+            </div>
+          </div>
+          <div class="reaction-pad idle" id="reaction-pad" role="button" tabindex="0">
+            <div class="reaction-big" id="reaction-big">CLICK TO START</div>
+            <div class="reaction-small" id="reaction-small">Wait for emerald green, then click or press Space as fast as you can.</div>
+          </div>
+        </div>
+
+        <!-- 5. Cyber Hop -->
+        <div class="game-panel" id="game-hop">
+          <div class="game-header">
+            <h3 class="game-title">Cyber Hop</h3>
+            <div class="game-stats">
+              <span class="stat-pill">Score: <strong id="hop-score">0</strong></span>
+              <span class="stat-pill">Best: <strong id="hop-best">0</strong></span>
+              <button type="button" class="btn emerald" id="hop-restart">Restart</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="hop-canvas" class="game-canvas" width="420" height="320"></canvas>
+            <p class="game-hint" id="hop-status">Click canvas, tap, or press Space to hop through the firewall gates.</p>
+          </div>
+        </div>
+
+        <!-- 6. Memory Match -->
+        <div class="game-panel" id="game-memory">
+          <div class="game-header">
+            <h3 class="game-title">Memory Match</h3>
+            <div class="game-stats">
+              <span class="stat-pill">Moves: <strong id="mem-moves">0</strong></span>
+              <span class="stat-pill">Pairs: <strong id="mem-pairs">0/8</strong></span>
+              <span class="stat-pill">Best: <strong id="mem-best">--</strong></span>
+              <button type="button" class="btn emerald" id="mem-restart">Shuffle</button>
+            </div>
+          </div>
+          <div class="mem-grid" id="mem-grid"></div>
+          <p class="game-hint" id="mem-status">Match all 8 pairs in the fewest moves.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HANGAR TAB -->
+    <section class="tab-section" id="tab-hangar">
+      <div class="card">
+        <div class="section-head">
+          <h2>// war_robots_hangar</h2>
+          <span>Player ID: <strong style="color: var(--emerald);">V6UCMI</strong> / <strong style="color: var(--cyan);">mohma1191yt</strong></span>
+        </div>
+
+        <div class="pb-banner">
+          <div class="pb-title">★ Personal Best Match Highlight</div>
+          <div class="grid-4">
+            <div class="pb-stat">
+              <div class="val" style="color: var(--cyan);">3,106,585</div>
+              <div class="lbl">Damage Dealt</div>
+            </div>
+            <div class="pb-stat">
+              <div class="val" style="color: var(--rose);">11</div>
+              <div class="lbl">Kills</div>
+            </div>
+            <div class="pb-stat">
+              <div class="val" style="color: var(--amber);">1,039,830</div>
+              <div class="lbl">Silver Earned</div>
+            </div>
+            <div class="pb-stat">
+              <div class="val" style="color: var(--emerald);">#1</div>
+              <div class="lbl">Team Placement</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="bot-card">
+            <div class="bot-top">
+              <h3 class="bot-name">Hastatus</h3>
+              <span class="badge cyan">Lv 6 • DSC</span>
+            </div>
+            <p class="bot-row"><strong>Weapons:</strong> Cruel Claw 6, Cruel Talon 6, Neon Velos 5</p>
+            <p class="bot-row"><strong>Pilot:</strong> Lian Xin Bai Lv 15</p>
+            <p class="bot-row"><strong>Drone:</strong> The Eye Lv 9</p>
+          </div>
+
+          <div class="bot-card">
+            <div class="bot-top">
+              <h3 class="bot-name">Shoggoth</h3>
+              <span class="badge emerald">Lv 10 • EVOLIFE</span>
+            </div>
+            <p class="bot-row"><strong>Weapons:</strong> Pilum 5, Urhag 5 ×2</p>
+            <p class="bot-row"><strong>Pilot:</strong> Rookie Lv 39</p>
+            <p class="bot-row"><strong>Drone:</strong> Sharpshooter Lv 6</p>
+          </div>
+
+          <div class="bot-card">
+            <div class="bot-top">
+              <h3 class="bot-name">Scorpion</h3>
+              <span class="badge rose">Lv 8 • YAN-DI</span>
+            </div>
+            <p class="bot-row"><strong>Weapons:</strong> Deceiver 1, Scatter 4, Havoc 5</p>
+            <p class="bot-row"><strong>Special:</strong> Saboteur 5/5</p>
+          </div>
+
+          <div class="bot-card">
+            <div class="bot-top">
+              <h3 class="bot-name">Vector</h3>
+              <span class="badge cyan">Lv 6 • SPACETECH</span>
+            </div>
+            <p class="bot-row"><strong>Weapons:</strong> Celsius 5, Neon Machaira 5, Growler 4, ULTIMATE Shredder 5</p>
+          </div>
+
+          <div class="bot-card">
+            <div class="bot-top">
+              <h3 class="bot-name">Rex</h3>
+              <span class="badge cyan">Lv 6 • SPACETECH</span>
+            </div>
+            <p class="bot-row"><strong>Weapons:</strong> Murix 5, Elox 3, Gladius 4, Murix 4</p>
+          </div>
+
+          <div class="bot-card wip">
+            <div class="bot-top">
+              <h3 class="bot-name">Vulcan</h3>
+              <span class="badge amber">Hangar 2 • WIP</span>
+            </div>
+            <p class="bot-row"><strong>Status:</strong> In development</p>
+            <p class="bot-row"><strong>Concept:</strong> Unbound Protocol — 3-stage heat-up mechanic</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS TAB -->
+    <section class="tab-section" id="tab-projects">
+      <div class="card">
+        <div class="section-head">
+          <h2>// projects_and_tools</h2>
+          <span>public overview • zero private data</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="project-card">
+            <div class="bot-top">
+              <h3>Cookie-Safe Site Cleaner</h3>
+              <span class="badge emerald">Browser</span>
+            </div>
+            <p>Utility focused on clearing cached clutter and stale site storage while intentionally preserving login cookies and active sessions.</p>
+          </div>
+
+          <div class="project-card">
+            <div class="bot-top">
+              <h3>Screenshot Zipper (Recursive)</h3>
+              <span class="badge cyan">Utility</span>
+            </div>
+            <p>Batch archiver that walks nested screenshot folders recursively and packs organized ZIP bundles for clean storage and sharing.</p>
+          </div>
+
+          <div class="project-card">
+            <div class="bot-top">
+              <h3>GDP × Debian Auto Wallpaper</h3>
+              <span class="badge amber">Desktop</span>
+            </div>
+            <p>Automated desktop background switcher pairing clean Debian aesthetics with rotating high-contrast visual themes.</p>
+          </div>
+
+          <div class="project-card">
+            <div class="bot-top">
+              <h3>Antigravity Host Browser Bridge</h3>
+              <span class="badge rose">Safety</span>
+            </div>
+            <p>Local automation bridge architecture built around a default-off kill switch so host browser access stays explicitly opt-in.</p>
+          </div>
+        </div>
+
+        <div class="project-card" style="margin-top: 14px;">
+          <div class="bot-top">
+            <h3>Baguette Linux Tinkering</h3>
+            <span class="badge cyan">ChromeOS • Debian</span>
+          </div>
+          <p>Ongoing experiments inside the Debian-based Linux environment on ChromeOS: lightweight CLI tooling, shell customization, media automation with FFmpeg, systems exploration across Python/Go/Rust, and modded Minecraft NeoForge testing—all kept sandboxed with zero exposed home ports.</p>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <div class="section-head" style="margin-bottom: 8px;">
+            <h2 style="font-size: 0.95rem;">// stack_badges</h2>
+          </div>
+          <div class="badges">
+            <span class="badge cyan">ChromeOS</span>
+            <span class="badge emerald">Debian</span>
+            <span class="badge cyan">Python</span>
+            <span class="badge amber">JavaScript</span>
+            <span class="badge cyan">Go</span>
+            <span class="badge rose">Rust</span>
+            <span class="badge emerald">FFmpeg</span>
+            <span class="badge amber">Minecraft NeoForge</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      mohma1191.linkpc.net // static build • <span>zero trackers</span> • <span>zero open ports</span> • localStorage only
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================= STORAGE HELPERS ================= */
+      function getNum(key, fallback) {
+        try {
+          var v = localStorage.getItem(key);
+          var n = v === null ? NaN : Number(v);
+          return Number.isFinite(n) ? n : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function setNum(key, val) {
+        try { localStorage.setItem(key, String(val)); } catch (e) {}
+      }
+
+      /* ================= LIVE CLOCK ================= */
+      var clockEl = document.getElementById("live-clock");
+      function updateClock() {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, "0");
+        var mm = String(now.getMinutes()).padStart(2, "0");
+        var ss = String(now.getSeconds()).padStart(2, "0");
+        var y = now.getFullYear();
+        var mo = String(now.getMonth() + 1).padStart(2, "0");
+        var d = String(now.getDate()).padStart(2, "0");
+        clockEl.textContent = y + "-" + mo + "-" + d + "  " + hh + ":" + mm + ":" + ss;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      /* ================= SPINNING ASCII TUX ================= */
+      var tuxEl = document.getElementById("tux-widget");
+      var tuxFrames = [
+        "  .--.  \n |o_o | \n |:_/ | \n//   \\\\ \n(|   | )\n/'\\_ _/`\\\n\\___)=(___/",
+        "  .--.  \n |o_o|  \n |:_/|  \n/   \\\\  \n|   | ) \n'\\_ _`\\ \n__)=(__/",
+        "  .--.  \n  |o|   \n  |_|   \n  | |   \n  | |   \n  |_|   \n  /_\\   ",
+        "  .--.  \n  |o_o| \n  |\\_:| \n  //   \\\n ( |   |\n /`_ _/'\n\\__)=(__",
+        "  .--.  \n | o_o| \n | \\_:| \n //   \\\\\n( |   |)\n/`\\_ _/'\\\n(___)=(___/",
+        "  .--.  \n  |---| \n  |   | \n  |   | \n  |   | \n  |   | \n  \\___/ "
+      ];
+      var tuxIdx = 0;
+      tuxEl.textContent = tuxFrames[0];
+      setInterval(function () {
+        tuxIdx = (tuxIdx + 1) % tuxFrames.length;
+        tuxEl.textContent = tuxFrames[tuxIdx];
+      }, 240);
+
+      /* ================= CRT & MATRIX TOGGLES ================= */
+      var btnCrt = document.getElementById("btn-crt");
+      var btnMatrix = document.getElementById("btn-matrix");
+      var crtOn = false;
+      var matrixOn = false;
+      var matrixTimer = null;
+      var matrixCanvas = document.getElementById("matrix-canvas");
+      var mCtx = matrixCanvas.getContext("2d");
+      var mDrops = [];
+      var mChars = "01アイウエオカキクケコサシスセソタチツテト#$%&*+-/<>";
+
+      function toggleCRT(force) {
+        crtOn = typeof force === "boolean" ? force : !crtOn;
+        document.body.classList.toggle("crt-on", crtOn);
+        btnCrt.classList.toggle("active", crtOn);
+        btnCrt.textContent = "CRT Scanlines: " + (crtOn ? "ON" : "OFF");
+        return crtOn;
+      }
+
+      function resizeMatrix() {
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+        var cols = Math.max(1, Math.floor(matrixCanvas.width / 16));
+        mDrops = new Array(cols).fill(1).map(function () {
+          return Math.floor(Math.random() * 40);
+        });
+      }
+
+      function drawMatrix() {
+        mCtx.fillStyle = "rgba(11, 15, 20, 0.08)";
+        mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+        mCtx.fillStyle = "#10b981";
+        mCtx.font = "14px monospace";
+        for (var i = 0; i < mDrops.length; i++) {
+          var ch = mChars[Math.floor(Math.random() * mChars.length)];
+          mCtx.fillText(ch, i * 16, mDrops[i] * 16);
+          if (mDrops[i] * 16 > matrixCanvas.height && Math.random() > 0.975) {
+            mDrops[i] = 0;
+          }
+          mDrops[i]++;
+        }
+      }
+
+      function toggleMatrix(force) {
+        matrixOn = typeof force === "boolean" ? force : !matrixOn;
+        document.body.classList.toggle("matrix-on", matrixOn);
+        btnMatrix.classList.toggle("active", matrixOn);
+        btnMatrix.textContent = "Matrix Rain: " + (matrixOn ? "ON" : "OFF");
+        if (matrixOn) {
+          resizeMatrix();
+          if (!matrixTimer) matrixTimer = setInterval(drawMatrix, 55);
+        } else if (matrixTimer) {
+          clearInterval(matrixTimer);
+          matrixTimer = null;
+          mCtx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+        }
+        return matrixOn;
+      }
+
+      btnCrt.addEventListener("click", function () { toggleCRT(); });
+      btnMatrix.addEventListener("click", function () { toggleMatrix(); });
+      window.addEventListener("resize", function () {
+        if (matrixOn) resizeMatrix();
+      });
+
+      /* ================= TAB NAVIGATION ================= */
+      var navTabs = document.querySelectorAll(".nav-tab");
+      var tabSections = document.querySelectorAll(".tab-section");
+      var currentTab = "home";
+      var currentGame = "snake";
+
+      function stopAllGameLoops() {
+        stopSnake();
+        stopBreaker();
+        stopHop();
+        cancelReactionTimer();
+      }
+
+      function switchTab(name) {
+        if (!document.getElementById("tab-" + name)) return;
+        currentTab = name;
+        navTabs.forEach(function (t) {
+          var active = t.dataset.tab === name;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        tabSections.forEach(function (s) {
+          s.classList.toggle("active", s.id === "tab-" + name);
+        });
+        stopAllGameLoops();
+        if (name === "terminal") {
+          setTimeout(function () { termInput.focus(); }, 20);
+        } else if (name === "arcade") {
+          initGameTab(currentGame);
+        }
+      }
+
+      navTabs.forEach(function (btn) {
+        btn.addEventListener("click", function () { switchTab(btn.dataset.tab); });
+      });
+      document.querySelectorAll("[data-jump]").forEach(function (tile) {
+        tile.addEventListener("click", function () { switchTab(tile.dataset.jump); });
+      });
+
+      /* ================= TERMINAL EMULATOR ================= */
+      var termOut = document.getElementById("term-output");
+      var termInput = document.getElementById("term-input");
+      var termHistory = [];
+      var termHistIdx = -1;
+
+      var quotes = [
+        "\"Simplicity is the prerequisite for reliability.\" — Edsger W. Dijkstra",
+        "\"Talk is cheap. Show me the code.\" — Linus Torvalds",
+        "\"Zero open ports, zero regrets.\"",
+        "\"First, solve the problem. Then, write the code.\" — John Johnson",
+        "\"Stay curious, ship clean static HTML.\""
+      ];
+
+      function termPrint(text, cls) {
+        var div = document.createElement("div");
+        div.className = "term-line" + (cls ? " " + cls : "");
+        div.textContent = text;
+        termOut.appendChild(div);
+        termOut.scrollTop = termOut.scrollHeight;
+      }
+
+      function runCommand(raw) {
+        var input = raw.trim();
+        termPrint("mohma1191@baguette:~$ " + input, "term-cmd");
+        if (!input) return;
+
+        termHistory.push(input);
+        termHistIdx = termHistory.length;
+
+        var parts = input.split(/\s+/);
+        var cmd = parts[0].toLowerCase();
+        var arg = input.slice(parts[0].length).trim();
+
+        switch (cmd) {
+          case "help":
+            termPrint("Available commands:", "term-ok");
+            termPrint("  help         Show this command list");
+            termPrint("  whoami       Display current terminal user");
+            termPrint("  neofetch     Show system summary");
+            termPrint("  projects     List public projects & tools");
+            termPrint("  hangar       Print War Robots hangar overview");
+            termPrint("  games        List playable arcade games");
+            termPrint("  date         Print current date & time");
+            termPrint("  matrix       Toggle Matrix rain background");
+            termPrint("  crt          Toggle CRT scanlines overlay");
+            termPrint("  echo <text>  Echo text back");
+            termPrint("  quote        Print a random quote");
+            termPrint("  clear        Clear terminal output");
+            break;
+          case "whoami":
+            termPrint("mohma1191 (static sandbox visitor • zero PII)", "term-ok");
+            break;
+          case "neofetch":
+            termPrint("  .--.      mohma1191@baguette", "term-ok");
+            termPrint(" |o_o |     ------------------");
+            termPrint(" |:_/ |     Host:    mohma1191.linkpc.net");
+            termPrint("//   \\\\     OS:      ChromeOS + Debian (Baguette)");
+            termPrint("(|   | )    Shell:   browser-bash 5.2");
+            termPrint("/'\\_ _/`\\   Stack:   Python / JS / Go / Rust / FFmpeg");
+            termPrint("\\___)=(___/ Mode:    GitHub Pages (zero open ports)");
+            break;
+          case "projects":
+            termPrint("Projects & Tools:", "term-ok");
+            termPrint("  1. Cookie-Safe Site Cleaner");
+            termPrint("  2. Screenshot Zipper (Recursive)");
+            termPrint("  3. GDP x Debian Auto Wallpaper");
+            termPrint("  4. Antigravity Host Browser Bridge (default-off kill switch)");
+            termPrint("  5. Baguette Linux Tinkering");
+            break;
+          case "hangar":
+            termPrint("War Robots Hangar — V6UCMI / mohma1191yt", "term-ok");
+            termPrint("PB: 3,106,585 dmg | 11 kills | 1,039,830 Silver | #1 on team");
+            termPrint("  • Hastatus  (Lv 6, DSC)       — Cruel Claw 6, Cruel Talon 6, Neon Velos 5");
+            termPrint("  • Shoggoth  (Lv 10, EVOLIFE)  — Pilum 5, Urhag 5 x2");
+            termPrint("  • Scorpion  (Lv 8, YAN-DI)    — Deceiver 1, Scatter 4, Havoc 5");
+            termPrint("  • Vector    (Lv 6, SPACETECH) — Celsius 5, Neon Machaira 5, Growler 4, ULT Shredder 5");
+            termPrint("  • Rex       (Lv 6, SPACETECH) — Murix 5, Elox 3, Gladius 4, Murix 4");
+            termPrint("  • Vulcan    (Hangar 2, WIP)   — Unbound Protocol 3-stage heat-up");
+            break;
+          case "games":
+            termPrint("Playable Arcade Games (switch to Arcade tab):", "term-ok");
+            termPrint("  1. Neon Snake        4. Reaction Time Tester");
+            termPrint("  2. Brick Breaker     5. Cyber Hop");
+            termPrint("  3. Tic-Tac-Toe AI    6. Memory Match");
+            break;
+          case "date":
+            termPrint(new Date().toString(), "term-ok");
+            break;
+          case "matrix":
+            var mState = toggleMatrix();
+            termPrint("Matrix rain: " + (mState ? "ENABLED" : "DISABLED"), mState ? "term-ok" : "term-warn");
+            break;
+          case "crt":
+            var cState = toggleCRT();
+            termPrint("CRT scanlines: " + (cState ? "ENABLED" : "DISABLED"), cState ? "term-ok" : "term-warn");
+            break;
+          case "echo":
+            termPrint(arg || "");
+            break;
+          case "quote":
+            termPrint(quotes[Math.floor(Math.random() * quotes.length)], "term-ok");
+            break;
+          case "clear":
+            termOut.innerHTML = "";
+            break;
+          default:
+            termPrint("bash: " + cmd + ": command not found. Type 'help'.", "term-err");
+        }
+      }
+
+      termPrint("Welcome to mohma1191@baguette:~$ — type 'help' to get started.", "term-ok");
+      termInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          runCommand(termInput.value);
+          termInput.value = "";
+        } else if (e.key === "ArrowUp") {
+          if (termHistory.length && termHistIdx > 0) {
+            termHistIdx--;
+            termInput.value = termHistory[termHistIdx];
+            e.preventDefault();
+          }
+        } else if (e.key === "ArrowDown") {
+          if (termHistIdx < termHistory.length - 1) {
+            termHistIdx++;
+            termInput.value = termHistory[termHistIdx];
+          } else {
+            termHistIdx = termHistory.length;
+            termInput.value = "";
+          }
+          e.preventDefault();
+        }
+      });
+
+      document.querySelectorAll(".cmd-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          runCommand(chip.dataset.cmd);
+          termInput.focus();
+        });
+      });
+
+      /* ================= ARCADE TAB SWITCHING ================= */
+      var gameTabs = document.querySelectorAll(".game-tab");
+      var gamePanels = document.querySelectorAll(".game-panel");
+
+      function initGameTab(game) {
+        currentGame = game;
+        stopAllGameLoops();
+        gameTabs.forEach(function (t) {
+          t.classList.toggle("active", t.dataset.game === game);
+        });
+        gamePanels.forEach(function (p) {
+          p.classList.toggle("active", p.id === "game-" + game);
+        });
+
+        if (game === "snake") initSnake();
+        else if (game === "breaker") initBreaker();
+        else if (game === "ttt") initTTT();
+        else if (game === "reaction") initReaction();
+        else if (game === "hop") initHop();
+        else if (game === "memory") initMemory();
+      }
+
+      gameTabs.forEach(function (btn) {
+        btn.addEventListener("click", function () { initGameTab(btn.dataset.game); });
+      });
+
+      /* ================= GAME 1: NEON SNAKE ================= */
+      var snakeCanvas = document.getElementById("snake-canvas");
+      var sCtx = snakeCanvas.getContext("2d");
+      var sScoreEl = document.getElementById("snake-score");
+      var sBestEl = document.getElementById("snake-best");
+      var sStatusEl = document.getElementById("snake-status");
+      var S_GRID = 18;
+      var S_CELL = snakeCanvas.width / S_GRID;
+      var snake, sDir, sNextDir, sFood, sScore, sBest = getNum("arcade_snake_best", 0), sTimer = null, sDead = false, sStarted = false;
+
+      function placeSnakeFood() {
+        var x, y, hit;
+        do {
+          x = Math.floor(Math.random() * S_GRID);
+          y = Math.floor(Math.random() * S_GRID);
+          hit = snake.some(function (seg) { return seg.x === x && seg.y === y; });
+        } while (hit);
+        sFood = { x: x, y: y };
+      }
+
+      function stopSnake() {
+        if (sTimer) {
+          clearInterval(sTimer);
+          sTimer = null;
+        }
+      }
+
+      function drawSnake() {
+        sCtx.fillStyle = "#070a0f";
+        sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+
+        // Subtle grid
+        sCtx.strokeStyle = "rgba(30, 45, 63, 0.45)";
+        sCtx.lineWidth = 1;
+        for (var i = 0; i <= S_GRID; i++) {
+          sCtx.beginPath();
+          sCtx.moveTo(i * S_CELL, 0);
+          sCtx.lineTo(i * S_CELL, snakeCanvas.height);
+          sCtx.stroke();
+          sCtx.beginPath();
+          sCtx.moveTo(0, i * S_CELL);
+          sCtx.lineTo(snakeCanvas.width, i * S_CELL);
+          sCtx.stroke();
+        }
+
+        // Food
+        sCtx.fillStyle = "#f43f5e";
+        sCtx.shadowColor = "#f43f5e";
+        sCtx.shadowBlur = 10;
+        sCtx.fillRect(sFood.x * S_CELL + 3, sFood.y * S_CELL + 3, S_CELL - 6, S_CELL - 6);
+        sCtx.shadowBlur = 0;
+
+        // Snake
+        snake.forEach(function (seg, idx) {
+          sCtx.fillStyle = idx === 0 ? "#22d3ee" : "#10b981";
+          sCtx.fillRect(seg.x * S_CELL + 2, seg.y * S_CELL + 2, S_CELL - 4, S_CELL - 4);
+        });
+      }
+
+      function stepSnake() {
+        if (sDead || !sStarted) return;
+        sDir = sNextDir;
+        var head = { x: snake[0].x + sDir.x, y: snake[0].y + sDir.y };
+        if (
+          head.x < 0 || head.y < 0 || head.x >= S_GRID || head.y >= S_GRID ||
+          snake.some(function (seg) { return seg.x === head.x && seg.y === head.y; })
+        ) {
+          sDead = true;
+          stopSnake();
+          sStatusEl.textContent = "Game over! Press Restart to play again.";
+          return;
+        }
+        snake.unshift(head);
+        if (head.x === sFood.x && head.y === sFood.y) {
+          sScore += 10;
+          sScoreEl.textContent = String(sScore);
+          if (sScore > sBest) {
+            sBest = sScore;
+            sBestEl.textContent = String(sBest);
+            setNum("arcade_snake_best", sBest);
+          }
+          placeSnakeFood();
+        } else {
+          snake.pop();
+        }
+        drawSnake();
+      }
+
+      function setSnakeDir(nx, ny) {
+        if (sDead) return;
+        if (!sStarted) {
+          sStarted = true;
+          sStatusEl.textContent = "Playing — collect the neon cores!";
+          stopSnake();
+          sTimer = setInterval(stepSnake, 120);
+        }
+        if (nx === -sDir.x && ny === -sDir.y) return;
+        sNextDir = { x: nx, y: ny };
+      }
+
+      function initSnake() {
+        stopSnake();
+        snake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
+        sDir = { x: 1, y: 0 };
+        sNextDir = { x: 1, y: 0 };
+        sScore = 0;
+        sDead = false;
+        sStarted = false;
+        sScoreEl.textContent = "0";
+        sBestEl.textContent = String(sBest);
+        sStatusEl.textContent = "Press Arrow Keys / WASD or use the buttons below to start.";
+        placeSnakeFood();
+        drawSnake();
+      }
+
+      document.getElementById("snake-restart").addEventListener("click", initSnake);
+      document.querySelectorAll(".dpad button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var d = b.dataset.dir;
+          if (d === "up") setSnakeDir(0, -1);
+          else if (d === "down") setSnakeDir(0, 1);
+          else if (d === "left") setSnakeDir(-1, 0);
+          else if (d === "right") setSnakeDir(1, 0);
+        });
+      });
+
+      /* ================= GAME 2: BRICK BREAKER ================= */
+      var brCanvas = document.getElementById("breaker-canvas");
+      var bCtx = brCanvas.getContext("2d");
+      var brScoreEl = document.getElementById("breaker-score");
+      var brBestEl = document.getElementById("breaker-best");
+      var brLivesEl = document.getElementById("breaker-lives");
+      var brStatusEl = document.getElementById("breaker-status");
+      var brRaf = null, brBest = getNum("arcade_breaker_best", 0);
+      var brPaddle, brBall, brBricks, brScore, brLives, brRunning, brWon, brLost, brKeys = { left: false, right: false };
+
+      function buildBricks() {
+        var rows = 5, cols = 8, w = 50, h = 16, pad = 8, offX = 12, offY = 30;
+        var colors = ["#f43f5e", "#f59e0b", "#10b981", "#22d3ee", "#a78bfa"];
+        var list = [];
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            list.push({
+              x: offX + c * (w + pad),
+              y: offY + r * (h + pad),
+              w: w,
+              h: h,
+              alive: true,
+              color: colors[r]
+            });
+          }
+        }
+        return list;
+      }
+
+      function stopBreaker() {
+        if (brRaf) {
+          cancelAnimationFrame(brRaf);
+          brRaf = null;
+        }
+      }
+
+      function resetBallOnPaddle() {
+        brRunning = false;
+        brBall.x = brPaddle.x + brPaddle.w / 2;
+        brBall.y = brPaddle.y - brBall.r - 2;
+        brBall.vx = 3.1 * (Math.random() > 0.5 ? 1 : -1);
+        brBall.vy = -3.3;
+      }
+
+      function drawBreaker() {
+        bCtx.fillStyle = "#070a0f";
+        bCtx.fillRect(0, 0, brCanvas.width, brCanvas.height);
+
+        brBricks.forEach(function (b) {
+          if (!b.alive) return;
+          bCtx.fillStyle = b.color;
+          bCtx.fillRect(b.x, b.y, b.w, b.h);
+        });
+
+        bCtx.fillStyle = "#22d3ee";
+        bCtx.fillRect(brPaddle.x, brPaddle.y, brPaddle.w, brPaddle.h);
+
+        bCtx.fillStyle = "#f8fafc";
+        bCtx.beginPath();
+        bCtx.arc(brBall.x, brBall.y, brBall.r, 0, Math.PI * 2);
+        bCtx.fill();
+      }
+
+      function loopBreaker() {
+        if (currentTab !== "arcade" || currentGame !== "breaker") {
+          brRaf = null;
+          return;
+        }
+        if (brKeys.left) brPaddle.x -= 6;
+        if (brKeys.right) brPaddle.x += 6;
+        brPaddle.x = Math.max(0, Math.min(brCanvas.width - brPaddle.w, brPaddle.x));
+
+        if (!brRunning) {
+          brBall.x = brPaddle.x + brPaddle.w / 2;
+          brBall.y = brPaddle.y - brBall.r - 2;
+        } else if (!brWon && !brLost) {
+          brBall.x += brBall.vx;
+          brBall.y += brBall.vy;
+
+          if (brBall.x - brBall.r < 0 || brBall.x + brBall.r > brCanvas.width) brBall.vx *= -1;
+          if (brBall.y - brBall.r < 0) brBall.vy *= -1;
+
+          if (
+            brBall.vy > 0 &&
+            brBall.y + brBall.r >= brPaddle.y &&
+            brBall.y - brBall.r <= brPaddle.y + brPaddle.h &&
+            brBall.x >= brPaddle.x &&
+            brBall.x <= brPaddle.x + brPaddle.w
+          ) {
+            var hitPos = (brBall.x - (brPaddle.x + brPaddle.w / 2)) / (brPaddle.w / 2);
+            brBall.vx = hitPos * 4.2;
+            brBall.vy = -Math.abs(brBall.vy);
+          }
+
+          var remaining = 0;
+          for (var i = 0; i < brBricks.length; i++) {
+            var b = brBricks[i];
+            if (!b.alive) continue;
+            remaining++;
+            if (
+              brBall.x + brBall.r > b.x &&
+              brBall.x - brBall.r < b.x + b.w &&
+              brBall.y + brBall.r > b.y &&
+              brBall.y - brBall.r < b.y + b.h
+            ) {
+              b.alive = false;
+              remaining--;
+              brBall.vy *= -1;
+              brScore += 10;
+              brScoreEl.textContent = String(brScore);
+              if (brScore > brBest) {
+                brBest = brScore;
+                brBestEl.textContent = String(brBest);
+                setNum("arcade_breaker_best", brBest);
+              }
+              break;
+            }
+          }
+
+          if (remaining === 0) {
+            brWon = true;
+            brRunning = false;
+            brStatusEl.textContent = "All bricks cleared! Press Restart to play again.";
+          } else if (brBall.y - brBall.r > brCanvas.height) {
+            brLives--;
+            brLivesEl.textContent = String(brLives);
+            if (brLives <= 0) {
+              brLost = true;
+              brRunning = false;
+              brStatusEl.textContent = "Out of lives! Press Restart.";
+            } else {
+              resetBallOnPaddle();
+              brStatusEl.textContent = "Click canvas or press Space to launch next ball.";
+            }
+          }
+        }
+
+        drawBreaker();
+        brRaf = requestAnimationFrame(loopBreaker);
+      }
+
+      function initBreaker() {
+        stopBreaker();
+        brPaddle = { w: 84, h: 12, x: (brCanvas.width - 84) / 2, y: brCanvas.height - 26 };
+        brBall = { r: 6, x: 0, y: 0, vx: 3.1, vy: -3.3 };
+        brBricks = buildBricks();
+        brScore = 0;
+        brLives = 3;
+        brWon = false;
+        brLost = false;
+        brScoreEl.textContent = "0";
+        brBestEl.textContent = String(brBest);
+        brLivesEl.textContent = "3";
+        brStatusEl.textContent = "Move paddle with mouse, touch drag, or Left/Right arrow keys. Click or press Space to launch.";
+        resetBallOnPaddle();
+        drawBreaker();
+        brRaf = requestAnimationFrame(loopBreaker);
+      }
+
+      function moveBreakerPointer(clientX) {
+        var rect = brCanvas.getBoundingClientRect();
+        var scaleX = brCanvas.width / rect.width;
+        var px = (clientX - rect.left) * scaleX;
+        brPaddle.x = Math.max(0, Math.min(brCanvas.width - brPaddle.w, px - brPaddle.w / 2));
+      }
+
+      brCanvas.addEventListener("mousemove", function (e) { moveBreakerPointer(e.clientX); });
+      brCanvas.addEventListener("touchmove", function (e) {
+        if (e.touches && e.touches[0]) {
+          moveBreakerPointer(e.touches[0].clientX);
+          e.preventDefault();
+        }
+      }, { passive: false });
+      brCanvas.addEventListener("click", function () {
+        if (!brRunning && !brWon && !brLost) {
+          brRunning = true;
+          brStatusEl.textContent = "Clear all neon bricks!";
+        }
+      });
+      document.getElementById("breaker-restart").addEventListener("click", initBreaker);
+
+      /* ================= GAME 3: TIC-TAC-TOE (MINIMAX) ================= */
+      var tttBoardEl = document.getElementById("ttt-board");
+      var tttStatusEl = document.getElementById("ttt-status");
+      var tttWinsEl = document.getElementById("ttt-wins");
+      var tttDrawsEl = document.getElementById("ttt-draws");
+      var tttLossesEl = document.getElementById("ttt-losses");
+      var tttState, tttOver;
+      var tttStats = {
+        w: getNum("arcade_ttt_w", 0),
+        d: getNum("arcade_ttt_d", 0),
+        l: getNum("arcade_ttt_l", 0)
+      };
+
+      var winLines = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+
+      function checkWinner(board) {
+        for (var i = 0; i < winLines.length; i++) {
+          var l = winLines[i];
+          if (board[l[0]] && board[l[0]] === board[l[1]] && board[l[0]] === board[l[2]]) {
+            return { winner: board[l[0]], line: l };
+          }
+        }
+        if (board.every(Boolean)) return { winner: "draw", line: [] };
+        return null;
+      }
+
+      function minimax(board, isMax) {
+        var res = checkWinner(board);
+        if (res) {
+          if (res.winner === "O") return 10;
+          if (res.winner === "X") return -10;
+          return 0;
+        }
+        if (isMax) {
+          var best = -Infinity;
+          for (var i = 0; i < 9; i++) {
+            if (!board[i]) {
+              board[i] = "O";
+              best = Math.max(best, minimax(board, false));
+              board[i] = "";
+            }
+          }
+          return best;
+        } else {
+          var bestMin = Infinity;
+          for (var j = 0; j < 9; j++) {
+            if (!board[j]) {
+              board[j] = "X";
+              bestMin = Math.min(bestMin, minimax(board, true));
+              board[j] = "";
+            }
+          }
+          return bestMin;
+        }
+      }
+
+      function aiMoveTTT() {
+        var bestScore = -Infinity, move = -1;
+        for (var i = 0; i < 9; i++) {
+          if (!tttState[i]) {
+            tttState[i] = "O";
+            var sc = minimax(tttState, false);
+            tttState[i] = "";
+            if (sc > bestScore) {
+              bestScore = sc;
+              move = i;
+            }
+          }
+        }
+        if (move >= 0) tttState[move] = "O";
+      }
+
+      function renderTTT(winLine) {
+        tttBoardEl.innerHTML = "";
+        for (var i = 0; i < 9; i++) {
+          (function (idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ttt-cell";
+            if (tttState[idx] === "X") btn.classList.add("x");
+            if (tttState[idx] === "O") btn.classList.add("o");
+            if (winLine && winLine.indexOf(idx) !== -1) btn.classList.add("win");
+            btn.textContent = tttState[idx];
+            btn.disabled = tttOver || Boolean(tttState[idx]);
+            btn.addEventListener("click", function () {
+              if (tttOver || tttState[idx]) return;
+              tttState[idx] = "X";
+              var res = checkWinner(tttState);
+              if (!res) {
+                aiMoveTTT();
+                res = checkWinner(tttState);
+              }
+              if (res) {
+                tttOver = true;
+                if (res.winner === "X") {
+                  tttStats.w++;
+                  setNum("arcade_ttt_w", tttStats.w);
+                  tttStatusEl.textContent = "You win! (Whoa!)";
+                } else if (res.winner === "O") {
+                  tttStats.l++;
+                  setNum("arcade_ttt_l", tttStats.l);
+                  tttStatusEl.textContent = "AI (O) wins. Try again!";
+                } else {
+                  tttStats.d++;
+                  setNum("arcade_ttt_d", tttStats.d);
+                  tttStatusEl.textContent = "Draw! Optimal play from both sides.";
+                }
+                tttWinsEl.textContent = String(tttStats.w);
+                tttDrawsEl.textContent = String(tttStats.d);
+                tttLossesEl.textContent = String(tttStats.l);
+                renderTTT(res.line);
+              } else {
+                renderTTT();
+              }
+            });
+            tttBoardEl.appendChild(btn);
+          })(i);
+        }
+      }
+
+      function initTTT() {
+        tttState = ["", "", "", "", "", "", "", "", ""];
+        tttOver = false;
+        tttWinsEl.textContent = String(tttStats.w);
+        tttDrawsEl.textContent = String(tttStats.d);
+        tttLossesEl.textContent = String(tttStats.l);
+        tttStatusEl.textContent = "You are X. AI (O) plays optimal minimax.";
+        renderTTT();
+      }
+      document.getElementById("ttt-restart").addEventListener("click", initTTT);
+
+      /* ================= GAME 4: REACTION TIME TESTER ================= */
+      var reactPad = document.getElementById("reaction-pad");
+      var reactBig = document.getElementById("reaction-big");
+      var reactSmall = document.getElementById("reaction-small");
+      var reactLastEl = document.getElementById("react-last");
+      var reactBestEl = document.getElementById("react-best");
+      var reactState = "idle", reactTimer = null, reactStartTime = 0;
+      var reactBest = getNum("arcade_react_best", 0);
+
+      function cancelReactionTimer() {
+        if (reactTimer) {
+          clearTimeout(reactTimer);
+          reactTimer = null;
+        }
+      }
+
+      function initReaction() {
+        cancelReactionTimer();
+        reactState = "idle";
+        reactPad.className = "reaction-pad idle";
+        reactBig.textContent = "CLICK TO START";
+        reactSmall.textContent = "Wait for emerald green, then click or press Space as fast as you can.";
+        reactBestEl.textContent = reactBest > 0 ? String(reactBest) : "--";
+      }
+
+      function triggerReaction() {
+        if (reactState === "idle" || reactState === "result") {
+          reactState = "wait";
+          reactPad.className = "reaction-pad wait";
+          reactBig.textContent = "WAIT FOR GREEN...";
+          reactSmall.textContent = "Don't click too early.";
+          var delay = 1400 + Math.floor(Math.random() * 2600);
+          reactTimer = setTimeout(function () {
+            reactState = "go";
+            reactStartTime = performance.now();
+            reactPad.className = "reaction-pad go";
+            reactBig.textContent = "CLICK NOW!";
+            reactSmall.textContent = "GO!";
+          }, delay);
+        } else if (reactState === "wait") {
+          cancelReactionTimer();
+          reactState = "result";
+          reactPad.className = "reaction-pad result";
+          reactBig.textContent = "TOO SOON!";
+          reactSmall.textContent = "Click to try again.";
+        } else if (reactState === "go") {
+          var ms = Math.round(performance.now() - reactStartTime);
+          reactState = "result";
+          reactPad.className = "reaction-pad result";
+          reactBig.textContent = ms + " ms";
+          reactSmall.textContent = "Click to test again.";
+          reactLastEl.textContent = String(ms);
+          if (reactBest === 0 || ms < reactBest) {
+            reactBest = ms;
+            reactBestEl.textContent = String(reactBest);
+            setNum("arcade_react_best", reactBest);
+          }
+        }
+      }
+
+      reactPad.addEventListener("click", triggerReaction);
+      document.getElementById("react-reset").addEventListener("click", initReaction);
+
+      /* ================= GAME 5: CYBER HOP ================= */
+      var hopCanvas = document.getElementById("hop-canvas");
+      var hCtx = hopCanvas.getContext("2d");
+      var hopScoreEl = document.getElementById("hop-score");
+      var hopBestEl = document.getElementById("hop-best");
+      var hopStatusEl = document.getElementById("hop-status");
+      var hopRaf = null, hopBest = getNum("arcade_hop_best", 0);
+      var hopBird, hopPipes, hopFrame, hopScore, hopStarted, hopDead;
+
+      function stopHop() {
+        if (hopRaf) {
+          cancelAnimationFrame(hopRaf);
+          hopRaf = null;
+        }
+      }
+
+      function spawnPipe() {
+        var gap = 104;
+        var topH = 40 + Math.floor(Math.random() * (hopCanvas.height - gap - 80));
+        hopPipes.push({ x: hopCanvas.width + 10, w: 46, top: topH, gap: gap, passed: false });
+      }
+
+      function drawHop() {
+        hCtx.fillStyle = "#070a0f";
+        hCtx.fillRect(0, 0, hopCanvas.width, hopCanvas.height);
+
+        // Pipes
+        hopPipes.forEach(function (p) {
+          hCtx.fillStyle = "#10b981";
+          hCtx.fillRect(p.x, 0, p.w, p.top);
+          hCtx.fillRect(p.x, p.top + p.gap, p.w, hopCanvas.height - (p.top + p.gap));
+          hCtx.strokeStyle = "#22d3ee";
+          hCtx.strokeRect(p.x, 0, p.w, p.top);
+          hCtx.strokeRect(p.x, p.top + p.gap, p.w, hopCanvas.height - (p.top + p.gap));
+        });
+
+        // Bird
+        hCtx.fillStyle = hopDead ? "#f43f5e" : "#22d3ee";
+        hCtx.beginPath();
+        hCtx.arc(hopBird.x, hopBird.y, hopBird.r, 0, Math.PI * 2);
+        hCtx.fill();
+      }
+
+      function loopHop() {
+        if (currentTab !== "arcade" || currentGame !== "hop") {
+          hopRaf = null;
+          return;
+        }
+        if (hopStarted && !hopDead) {
+          hopFrame++;
+          hopBird.vy += 0.36;
+          hopBird.y += hopBird.vy;
+
+          if (hopFrame % 88 === 0) spawnPipe();
+
+          for (var i = hopPipes.length - 1; i >= 0; i--) {
+            var p = hopPipes[i];
+            p.x -= 2.4;
+            if (!p.passed && p.x + p.w < hopBird.x) {
+              p.passed = true;
+              hopScore++;
+              hopScoreEl.textContent = String(hopScore);
+              if (hopScore > hopBest) {
+                hopBest = hopScore;
+                hopBestEl.textContent = String(hopBest);
+                setNum("arcade_hop_best", hopBest);
+              }
+            }
+            if (
+              hopBird.x + hopBird.r > p.x &&
+              hopBird.x - hopBird.r < p.x + p.w &&
+              (hopBird.y - hopBird.r < p.top || hopBird.y + hopBird.r > p.top + p.gap)
+            ) {
+              hopDead = true;
+              hopStatusEl.textContent = "Collision! Press Restart to fly again.";
+            }
+            if (p.x + p.w < -10) hopPipes.splice(i, 1);
+          }
+
+          if (hopBird.y - hopBird.r < 0 || hopBird.y + hopBird.r > hopCanvas.height) {
+            hopDead = true;
+            hopStatusEl.textContent = "Out of bounds! Press Restart.";
+          }
+        }
+        drawHop();
+        hopRaf = requestAnimationFrame(loopHop);
+      }
+
+      function flapHop() {
+        if (hopDead) return;
+        if (!hopStarted) {
+          hopStarted = true;
+          hopStatusEl.textContent = "Keep hopping through the gates!";
+          spawnPipe();
+        }
+        hopBird.vy = -6.2;
+      }
+
+      function initHop() {
+        stopHop();
+        hopBird = { x: 92, y: hopCanvas.height / 2, r: 11, vy: 0 };
+        hopPipes = [];
+        hopFrame = 0;
+        hopScore = 0;
+        hopStarted = false;
+        hopDead = false;
+        hopScoreEl.textContent = "0";
+        hopBestEl.textContent = String(hopBest);
+        hopStatusEl.textContent = "Click canvas, tap, or press Space to hop through the firewall gates.";
+        drawHop();
+        hopRaf = requestAnimationFrame(loopHop);
+      }
+
+      hopCanvas.addEventListener("mousedown", flapHop);
+      hopCanvas.addEventListener("touchstart", function (e) {
+        flapHop();
+        e.preventDefault();
+      }, { passive: false });
+      document.getElementById("hop-restart").addEventListener("click", initHop);
+
+      /* ================= GAME 6: MEMORY MATCH ================= */
+      var memGrid = document.getElementById("mem-grid");
+      var memMovesEl = document.getElementById("mem-moves");
+      var memPairsEl = document.getElementById("mem-pairs");
+      var memBestEl = document.getElementById("mem-best");
+      var memStatusEl = document.getElementById("mem-status");
+      var memSymbols = ["⚡", "🐧", "🤖", "🛡️", "🚀", "💾", "🔑", "🎮"];
+      var memFirst = null, memSecond = null, memLock = false, memMoves = 0, memPairs = 0;
+      var memBest = getNum("arcade_mem_best", 0);
+
+      function initMemory() {
+        memFirst = null;
+        memSecond = null;
+        memLock = false;
+        memMoves = 0;
+        memPairs = 0;
+        memMovesEl.textContent = "0";
+        memPairsEl.textContent = "0/8";
+        memBestEl.textContent = memBest > 0 ? String(memBest) + " moves" : "--";
+        memStatusEl.textContent = "Match all 8 pairs in the fewest moves.";
+
+        var deck = memSymbols.concat(memSymbols);
+        for (var i = deck.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = deck[i];
+          deck[i] = deck[j];
+          deck[j] = tmp;
+        }
+
+        memGrid.innerHTML = "";
+        deck.forEach(function (sym) {
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "mem-card";
+          card.dataset.sym = sym;
+          card.textContent = sym;
+          card.addEventListener("click", function () {
+            if (memLock || card.classList.contains("revealed") || card.classList.contains("matched")) return;
+            card.classList.add("revealed");
+            if (!memFirst) {
+              memFirst = card;
+              return;
+            }
+            memSecond = card;
+            memMoves++;
+            memMovesEl.textContent = String(memMoves);
+
+            if (memFirst.dataset.sym === memSecond.dataset.sym) {
+              memFirst.classList.add("matched");
+              memSecond.classList.add("matched");
+              memFirst = null;
+              memSecond = null;
+              memPairs++;
+              memPairsEl.textContent = memPairs + "/8";
+              if (memPairs === 8) {
+                memStatusEl.textContent = "Cleared in " + memMoves + " moves!";
+                if (memBest === 0 || memMoves < memBest) {
+                  memBest = memMoves;
+                  memBestEl.textContent = memBest + " moves";
+                  setNum("arcade_mem_best", memBest);
+                }
+              }
+            } else {
+              memLock = true;
+              setTimeout(function () {
+                if (memFirst) memFirst.classList.remove("revealed");
+                if (memSecond) memSecond.classList.remove("revealed");
+                memFirst = null;
+                memSecond = null;
+                memLock = false;
+              }, 620);
+            }
+          });
+          memGrid.appendChild(card);
+        });
+      }
+      document.getElementById("mem-restart").addEventListener("click", initMemory);
+
+      /* ================= GLOBAL KEYBOARD HANDLER ================= */
+      window.addEventListener("keydown", function (e) {
+        if (currentTab !== "arcade") return;
+        var k = e.key;
+
+        if (currentGame === "snake") {
+          if (k === "ArrowUp" || k === "w" || k === "W") { setSnakeDir(0, -1); e.preventDefault(); }
+          else if (k === "ArrowDown" || k === "s" || k === "S") { setSnakeDir(0, 1); e.preventDefault(); }
+          else if (k === "ArrowLeft" || k === "a" || k === "A") { setSnakeDir(-1, 0); e.preventDefault(); }
+          else if (k === "ArrowRight" || k === "d" || k === "D") { setSnakeDir(1, 0); e.preventDefault(); }
+        } else if (currentGame === "breaker") {
+          if (k === "ArrowLeft") { brKeys.left = true; e.preventDefault(); }
+          else if (k === "ArrowRight") { brKeys.right = true; e.preventDefault(); }
+          else if (k === " " && !brRunning && !brWon && !brLost) {
+            brRunning = true;
+            brStatusEl.textContent = "Clear all neon bricks!";
+            e.preventDefault();
+          }
+        } else if (currentGame === "hop") {
+          if (k === " ") { flapHop(); e.preventDefault(); }
+        } else if (currentGame === "reaction") {
+          if (k === " ") { triggerReaction(); e.preventDefault(); }
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "ArrowLeft") brKeys.left = false;
+        if (e.key === "ArrowRight") brKeys.right = false;
+      });
+    })();
+  </script>
+</body>
+</html>
